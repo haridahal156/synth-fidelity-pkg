@@ -6,7 +6,15 @@ Compare one synthetic categorical dataset with the real data against a real-vs-r
 pip install synthcheck
 ```
 
-From a terminal:
+To check that it works, run the built-in demo. It compares a random "real" dataset with a random "fake" one and saves the results to `synthcheck_demo/`:
+
+```bash
+synthcheck --demo
+```
+
+In Python, `from synthcheck import demo; demo()` does the same. `example_data()` returns the two random DataFrames if you want to try them yourself.
+
+On your own data, from a terminal:
 
 ```bash
 synthcheck real.csv synthetic.csv
@@ -33,3 +41,7 @@ The real data is split 50/50 at random: one half fits the evaluators, and the ot
 | Conditional agreement | 1 − TV between the conditionals of a real-fitted and a synthetic-fitted model | Two models fitted on disjoint real halves |
 
 Fidelity on each axis is `1 − |score − baseline|`. The radar plot shows `−log₁₀(1 − fidelity)` so values near 1 are easier to tell apart. The rings are 0.9, 0.99 and 0.999, and values of 0.999 or more plot as 3, where the real reference sits. The table and bar plot use plain fidelity. The triangle area `√3/4·(ab+bc+ca)` is reported as a % of the baseline's area.
+
+## License
+
+MIT

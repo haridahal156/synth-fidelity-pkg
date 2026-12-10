@@ -1,18 +1,24 @@
-"""Usage: synthcheck REAL.csv SYNTHETIC.csv [-o OUTPUT_DIR]"""
+"""Usage: synthcheck REAL.csv SYNTHETIC.csv [-o OUTPUT_DIR]   or   synthcheck --demo"""
 import argparse
 
 import matplotlib
 
 matplotlib.use("Agg")
 
-from . import compare  # noqa: E402
+from . import compare, demo  # noqa: E402
 
 
 def main(argv=None):
     p = argparse.ArgumentParser(prog="synthcheck", description="Compare synthetic data with real data.")
-    p.add_argument("real", help="Real data CSV.")
-    p.add_argument("synthetic", help="Synthetic data CSV.")
-    p.add_argument("-o", "--output", default="synthcheck_results", help="Output folder.")
+    p.add_argument("real", nargs="?", help="Real data CSV.")
+    p.add_argument("synthetic", nargs="?", help="Synthetic data CSV.")
+    p.add_argument("-o", "--output", help="Output folder (default: synthcheck_results).")
+    p.add_argument("--demo", action="store_true", help="Run on random example data.")
     p.add_argument("--missing", nargs="*", default=[""], help="Labels meaning missing.")
     a = p.parse_args(argv)
-    compare(a.real, a.synthetic, a.output, missing_tokens=a.missing)
+    if a.demo:
+        demo(a.output or "synthcheck_demo")
+    elif a.real and a.synthetic:
+        compare(a.real, a.synthetic, a.output or "synthcheck_results", missing_tokens=a.missing)
+    else:
+        p.error("give REAL and SYNTHETIC CSV files, or use --demo")
