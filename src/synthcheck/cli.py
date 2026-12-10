@@ -1,4 +1,4 @@
-"""Usage: synthcheck REAL.csv SYNTHETIC.csv [-o OUTPUT_DIR]   or   synthcheck --demo"""
+"""Usage: synthcheck REAL.csv SYNTH1.csv [SYNTH2.csv ... SYNTH5.csv] [-o OUTPUT_DIR]   or   synthcheck --demo"""
 import argparse
 
 import matplotlib
@@ -6,12 +6,13 @@ import matplotlib
 matplotlib.use("Agg")
 
 from . import compare, demo  # noqa: E402
+from .evaluate import MAX_SYNTHETIC  # noqa: E402
 
 
 def main(argv=None):
     p = argparse.ArgumentParser(prog="synthcheck", description="Compare synthetic data with real data.")
     p.add_argument("real", nargs="?", help="Real data CSV.")
-    p.add_argument("synthetic", nargs="?", help="Synthetic data CSV.")
+    p.add_argument("synthetic", nargs="*", help=f"1 to {MAX_SYNTHETIC} synthetic data CSVs.")
     p.add_argument("-o", "--output", help="Output folder (default: synthcheck_results).")
     p.add_argument("--demo", action="store_true", help="Run on random example data.")
     p.add_argument("--missing", nargs="*", default=[""], help="Labels meaning missing.")
@@ -19,6 +20,8 @@ def main(argv=None):
     if a.demo:
         demo(a.output or "synthcheck_demo")
     elif a.real and a.synthetic:
+        if len(a.synthetic) > MAX_SYNTHETIC:
+            p.error(f"at most {MAX_SYNTHETIC} synthetic files (got {len(a.synthetic)})")
         compare(a.real, a.synthetic, a.output or "synthcheck_results", missing_tokens=a.missing)
     else:
-        p.error("give REAL and SYNTHETIC CSV files, or use --demo")
+        p.error("give a REAL CSV and 1 to 5 SYNTHETIC CSVs, or use --demo")

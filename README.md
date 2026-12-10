@@ -6,7 +6,7 @@ Compare one synthetic categorical dataset with the real data against a real-vs-r
 pip install synthcheck
 ```
 
-To check that it works, run the built-in demo. It compares a random "real" dataset with a random "fake" one and saves the results to `synthcheck_demo/`:
+To check that it works, run the built-in demo. It compares a random "real" dataset with three random "fake" ones of decreasing quality and saves the results to `synthcheck_demo/`:
 
 ```bash
 synthcheck --demo
@@ -27,6 +27,19 @@ from synthcheck import compare
 
 compare("real.csv", "synthetic.csv")
 ```
+
+To compare several synthetic datasets (up to 5) in one go, list them all after the real file. No count is needed:
+
+```bash
+synthcheck real.csv synth1.csv synth2.csv synth3.csv
+```
+
+```python
+compare("real.csv", ["synth1.csv", "synth2.csv", "synth3.csv"])
+compare(real_df, {"method A": df_a, "method B": df_b})   # choose your own names
+```
+
+Each synthetic dataset is labelled with its file name (or your dict key) and gets its own triangle, bar and table row next to the real reference.
 
 Either way, it prints the comparison table, shows the radar and bar plots (in Jupyter), and saves everything to `synthcheck_results/`: `fidelity_and_areas.csv`, `fidelity_radar.png/pdf` and `triangle_areas.png/pdf`. Pandas DataFrames work in place of CSV paths. To choose the folder, use `compare(real, synthetic, "my_folder")` or `synthcheck real.csv synthetic.csv -o my_folder`. The returned report also gives `report.table`, `report.plot_radar()` and `report.plot_bars()`.
 
