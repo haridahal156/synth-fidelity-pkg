@@ -1,4 +1,4 @@
-"""Usage: synth-fidelity REAL SYNTHETIC [-o OUT]"""
+"""Usage: synthcheck REAL SYNTHETIC [-o OUT]"""
 import argparse
 
 import matplotlib
@@ -9,7 +9,7 @@ from . import compare  # noqa: E402
 
 
 def main(argv=None):
-    p = argparse.ArgumentParser(prog="synth-fidelity")
+    p = argparse.ArgumentParser(prog="synthcheck")
     p.add_argument("real", help="Real data CSV.")
     p.add_argument("synthetic", help="Synthetic data CSV.")
     p.add_argument("-o", "--output", default="fidelity_results")
