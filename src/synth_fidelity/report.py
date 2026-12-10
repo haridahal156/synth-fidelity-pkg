@@ -11,7 +11,7 @@ STYLES = [(SYNTHETIC, "Synthetic data", "#0072B2"), (BASELINE, "Real reference",
 
 
 class FidelityReport:
-    """Raw metrics per method; fidelity on each axis is ``1 - |raw - baseline|``."""
+    """Raw metrics for the synthetic data and the real baseline; fidelity on each axis is ``1 - |raw - baseline|``."""
 
     def __init__(self, raw: pd.DataFrame):
         self.raw = raw

@@ -18,7 +18,7 @@ report.save("results")    # fidelity_and_areas.csv, fidelity_radar.png/pdf, tria
 synth-fidelity real.csv synthetic.csv -o results
 ```
 
-Optional arguments: `real_holdout=` / `--holdout` gives real rows the generator never saw. Without it, `real` is split 50/50 at random. `missing_tokens=` / `--missing` lists the labels that mean missing.
+The real data is split 50/50 at random: one half fits the evaluators, and the other half is the reference for the real baseline. The optional `missing_tokens=` / `--missing` lists labels that mean missing.
 
 ## Metrics
 

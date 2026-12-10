@@ -1,4 +1,4 @@
-"""Metrics ported from the held-out survey-synthesis experiment."""
+"""Fidelity metrics on integer-coded categorical data."""
 import lzma
 import struct
 

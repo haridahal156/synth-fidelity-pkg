@@ -17,22 +17,19 @@ def _load(data, missing):
     return frame.fillna("").astype(str).replace(dict.fromkeys(missing, ""))
 
 
-def compare(real, synthetic, *, real_holdout=None, missing_tokens=("",),
+def compare(real, synthetic, *, missing_tokens=("",),
             depth=8, ncd_rows=128, ncd_iterations=20, max_categories=20, seed=SEED):
     """Score synthetic data against real data and a real-vs-real baseline.
 
-    real, synthetic, real_holdout: DataFrames or CSV paths. If ``real_holdout`` (rows
-    the generator never saw) is omitted, ``real`` is split in half at random.
+    real, synthetic: DataFrames or CSV paths. The real data is split in half at random:
+    one half fits the evaluators, the other is the reference for the real baseline.
     """
     missing = list(missing_tokens)
     synth_df = _load(synthetic, missing)
     real_df = _load(real, missing)
 
-    if real_holdout is None:
-        perm = np.random.default_rng(seed).permutation(len(real_df))
-        train, ref = real_df.iloc[perm[: len(perm) // 2]], real_df.iloc[perm[len(perm) // 2:]]
-    else:
-        train, ref = real_df, _load(real_holdout, missing)
+    perm = np.random.default_rng(seed).permutation(len(real_df))
+    train, ref = real_df.iloc[perm[: len(perm) // 2]], real_df.iloc[perm[len(perm) // 2:]]
     if min(len(train), len(ref)) < 20:
         raise ValueError("At least 20 real training rows and 20 reference rows are required.")
 
@@ -105,5 +102,5 @@ def compare(real, synthetic, *, real_holdout=None, missing_tokens=("",),
         "MAP alignment": maps,
         "LZMA NCD": [np.mean(ncds[k]) for k in keys],
         "Conditional agreement": [1 - np.mean(cond[k]) for k in keys],
-    }, index=pd.Index(keys, name="method"))
+    }, index=pd.Index(keys, name="data"))
     return FidelityReport(raw)
