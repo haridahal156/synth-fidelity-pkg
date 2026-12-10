@@ -6,17 +6,21 @@ Compare one synthetic categorical dataset with the real data against a real-vs-r
 pip install synthcheck
 ```
 
+From a terminal:
+
+```bash
+synthcheck real.csv synthetic.csv
+```
+
+In Python or Jupyter:
+
 ```python
 from synthcheck import compare
 
-report = compare("real.csv", "synthetic.csv")   # DataFrames work too
-report.table              # raw, fidelity, triangle area, % of real reference
-report.save("results")    # fidelity_and_areas.csv, fidelity_radar.png/pdf, triangle_areas.png/pdf
+compare("real.csv", "synthetic.csv")
 ```
 
-```bash
-synthcheck real.csv synthetic.csv -o results
-```
+Either way, it prints the comparison table, shows the radar and bar plots (in Jupyter), and saves everything to `synthcheck_results/`: `fidelity_and_areas.csv`, `fidelity_radar.png/pdf` and `triangle_areas.png/pdf`. Pandas DataFrames work in place of CSV paths. To choose the folder, use `compare(real, synthetic, "my_folder")` or `synthcheck real.csv synthetic.csv -o my_folder`. The returned report also gives `report.table`, `report.plot_radar()` and `report.plot_bars()`.
 
 The real data is split 50/50 at random: one half fits the evaluators, and the other half is the reference for the real baseline. The optional `missing_tokens=` / `--missing` lists labels that mean missing.
 

@@ -60,6 +60,22 @@ class FidelityReport:
         ax.spines[["right", "top"]].set_visible(False)
         return fig
 
+    def show(self):
+        """Print the table; in Jupyter also display both plots."""
+        print(self.table.round(4).to_string())
+        try:
+            from IPython import get_ipython
+            from IPython.display import display
+        except ImportError:
+            return
+        if get_ipython() is not None:
+            for fig in (self.plot_radar(), self.plot_bars()):
+                display(fig)
+                plt.close(fig)
+
+    def __repr__(self):
+        return f"Synthetic data area: {self.area_pct[SYNTHETIC]:.1f}% of the real reference (100%)"
+
     def save(self, output_dir):
         """Write the table (CSV) and both plots (PNG, PDF) to ``output_dir``."""
         out = Path(output_dir)

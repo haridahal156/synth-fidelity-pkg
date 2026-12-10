@@ -1,4 +1,4 @@
-"""Usage: synthcheck REAL SYNTHETIC [-o OUT]"""
+"""Usage: synthcheck REAL.csv SYNTHETIC.csv [-o OUTPUT_DIR]"""
 import argparse
 
 import matplotlib
@@ -9,12 +9,10 @@ from . import compare  # noqa: E402
 
 
 def main(argv=None):
-    p = argparse.ArgumentParser(prog="synthcheck")
+    p = argparse.ArgumentParser(prog="synthcheck", description="Compare synthetic data with real data.")
     p.add_argument("real", help="Real data CSV.")
     p.add_argument("synthetic", help="Synthetic data CSV.")
-    p.add_argument("-o", "--output", default="fidelity_results")
+    p.add_argument("-o", "--output", default="synthcheck_results", help="Output folder.")
     p.add_argument("--missing", nargs="*", default=[""], help="Labels meaning missing.")
     a = p.parse_args(argv)
-    report = compare(a.real, a.synthetic, missing_tokens=a.missing)
-    print(report.table.round(4).to_string())
-    print(f"\nSaved to {report.save(a.output).resolve()}")
+    compare(a.real, a.synthetic, a.output, missing_tokens=a.missing)

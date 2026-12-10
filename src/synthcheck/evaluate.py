@@ -17,9 +17,12 @@ def _load(data, missing):
     return frame.fillna("").astype(str).replace(dict.fromkeys(missing, ""))
 
 
-def compare(real, synthetic, *, missing_tokens=("",),
+def compare(real, synthetic, output="synthcheck_results", *, show=True, missing_tokens=("",),
             depth=8, ncd_rows=128, ncd_iterations=20, max_categories=20, seed=SEED):
     """Score synthetic data against real data and a real-vs-real baseline.
+
+    One call does everything: prints the comparison table, shows the radar and bar
+    plots (in Jupyter), and saves the table and plots to ``output`` (``None`` to skip).
 
     real, synthetic: DataFrames or CSV paths. The real data is split in half at random:
     one half fits the evaluators, the other is the reference for the real baseline.
@@ -103,4 +106,9 @@ def compare(real, synthetic, *, missing_tokens=("",),
         "LZMA NCD": [np.mean(ncds[k]) for k in keys],
         "Conditional agreement": [1 - np.mean(cond[k]) for k in keys],
     }, index=pd.Index(keys, name="data"))
-    return FidelityReport(raw)
+    report = FidelityReport(raw)
+    if show:
+        report.show()
+    if output:
+        print(f"Results saved to {report.save(output).resolve()}")
+    return report
