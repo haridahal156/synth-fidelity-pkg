@@ -7,6 +7,7 @@ import pandas as pd
 
 BASELINE, SYNTHETIC = "real_real_control", "synthetic"
 GREY = "#374151"
+LOG_CAP = 3  # -log10(1 - fidelity) is capped at 3, i.e. fidelity >= 0.999 plots as perfect
 STYLES = [(SYNTHETIC, "Synthetic data", "#0072B2"), (BASELINE, "Real reference", GREY)]
 
 
@@ -34,16 +35,19 @@ class FidelityReport:
         fig.subplots_adjust(left=0.15, right=0.85, top=0.85, bottom=0.20)
         ax.set_theta_offset(np.pi / 2)
         ax.set_theta_direction(-1)
+        # -log10(1 - fidelity): spreads out values close to 1 (0.9 -> 1, 0.99 -> 2, 0.999 -> 3).
+        log_fid = -np.log10(np.clip(1 - self.fidelity, 10.0 ** -LOG_CAP, 1))
         for m, label, color in STYLES:
-            v = np.r_[self.fidelity.loc[m].to_numpy(), self.fidelity.loc[m].iloc[0]]
+            v = np.r_[log_fid.loc[m].to_numpy(), log_fid.loc[m].iloc[0]]
             ax.plot(np.r_[angles, 2 * np.pi], v, color=color, label=label, linewidth=2,
                     linestyle=":" if m == BASELINE else "-")
             ax.fill(np.r_[angles, 2 * np.pi], v, color=color, alpha=0.08)
         ax.set_xticks(angles, ["MAP fidelity", "NCD fidelity", "Conditional fidelity"])
-        ax.set_ylim(0, 1.04)
-        ax.set_yticks([0.2, 0.4, 0.6, 0.8, 1.0])
+        ax.set_ylim(0, LOG_CAP * 1.04)
+        ticks = np.arange(1, LOG_CAP + 1)
+        ax.set_yticks(ticks, [f"{t} ({1 - 10.0 ** -t:g})" for t in ticks])
         ax.tick_params(axis="x", pad=15)
-        ax.set_title("Fidelity vs. real reference", pad=30)
+        ax.set_title("Fidelity vs. real reference: −log₁₀(1 − fidelity)", pad=30)
         ax.legend(loc="upper center", bbox_to_anchor=(0.5, -0.08), ncols=2, frameon=False)
         return fig
 
