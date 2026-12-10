@@ -11,7 +11,7 @@ The metrics come from the held-out survey-synthesis fidelity experiment (Synthpo
 ## Install
 
 ```bash
-pip install git+https://github.com/<owner>/synth-fidelity.git
+pip install git+https://github.com/haridahal156/synth-fidelity-pkg.git
 ```
 
 or from a clone: `pip install -e .`
