@@ -5,11 +5,9 @@ import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 
-BASELINE = "real_real_control"
+BASELINE, SYNTHETIC = "real_real_control", "synthetic"
 GREY = "#374151"
-PALETTE = ["#0072B2", "#009E73", "#D55E00", "#CC79A7", "#E69F00", "#56B4E9"]
-LABELS = {"synthpop": "Synthpop", "chow_liu_hybrid": "Chow–Liu + CART",
-          "ctab_gan": "CTAB-GAN", BASELINE: "Real reference"}
+STYLES = [(SYNTHETIC, "Synthetic data", "#0072B2"), (BASELINE, "Real reference", GREY)]
 
 
 class FidelityReport:
@@ -30,17 +28,13 @@ class FidelityReport:
         out["Area (% of real reference)"] = self.area_pct
         return out
 
-    def _styles(self):
-        colors = iter(PALETTE)
-        return [(m, LABELS.get(m, m), GREY if m == BASELINE else next(colors)) for m in self.raw.index]
-
     def plot_radar(self):
         angles = np.linspace(0, 2 * np.pi, 3, endpoint=False)
         fig, ax = plt.subplots(figsize=(8, 8), subplot_kw={"projection": "polar"})
         fig.subplots_adjust(left=0.15, right=0.85, top=0.85, bottom=0.20)
         ax.set_theta_offset(np.pi / 2)
         ax.set_theta_direction(-1)
-        for m, label, color in self._styles():
+        for m, label, color in STYLES:
             v = np.r_[self.fidelity.loc[m].to_numpy(), self.fidelity.loc[m].iloc[0]]
             ax.plot(np.r_[angles, 2 * np.pi], v, color=color, label=label, linewidth=2,
                     linestyle=":" if m == BASELINE else "-")
@@ -50,17 +44,15 @@ class FidelityReport:
         ax.set_yticks([0.2, 0.4, 0.6, 0.8, 1.0])
         ax.tick_params(axis="x", pad=15)
         ax.set_title("Fidelity vs. real reference", pad=30)
-        ax.legend(loc="upper center", bbox_to_anchor=(0.5, -0.12), ncols=2, frameon=False)
+        ax.legend(loc="upper center", bbox_to_anchor=(0.5, -0.08), ncols=2, frameon=False)
         return fig
 
     def plot_bars(self):
-        styles = self._styles()
-        pct = self.area_pct.to_numpy()
-        fig, ax = plt.subplots(figsize=(8, 1.2 + 0.7 * len(styles)))
-        fig.subplots_adjust(left=0.27, right=0.95, top=0.95, bottom=0.17)
-        bars = ax.barh([s[1] for s in styles], pct, color=[s[2] for s in styles])
+        pct = self.area_pct.loc[[m for m, _, _ in STYLES]].to_numpy()
+        fig, ax = plt.subplots(figsize=(8, 2.8))
+        fig.subplots_adjust(left=0.27, right=0.95, top=0.95, bottom=0.25)
+        bars = ax.barh([s[1] for s in STYLES], pct, color=[s[2] for s in STYLES])
         ax.invert_yaxis()
-        ax.axvline(100, color=GREY, linestyle=":", linewidth=1.5, zorder=0)
         ax.set_xlim(0, max(117, pct.max() * 1.12))
         ax.set_xticks([0, 25, 50, 75, 100])
         ax.set_xlabel("Triangle area (% of real reference)")

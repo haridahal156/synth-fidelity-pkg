@@ -1,6 +1,6 @@
 # synth-fidelity
 
-Compare synthetic categorical data with real data against a real-vs-real baseline. It produces a **radar plot**, a **bar plot** and a **comparison table**.
+Compare one synthetic categorical dataset with the real data against a real-vs-real baseline. It produces a **radar plot** (synthetic vs. baseline triangle), a **bar plot** and a **comparison table**.
 
 ```bash
 pip install git+https://github.com/haridahal156/synth-fidelity-pkg.git
@@ -9,13 +9,13 @@ pip install git+https://github.com/haridahal156/synth-fidelity-pkg.git
 ```python
 from synth_fidelity import compare
 
-report = compare("real.csv", {"synthpop": "sp.csv", "ctab_gan": "ctab.csv"})  # or one synthetic file
+report = compare("real.csv", "synthetic.csv")   # DataFrames work too
 report.table              # raw, fidelity, triangle area, % of real reference
 report.save("results")    # fidelity_and_areas.csv, fidelity_radar.png/pdf, triangle_areas.png/pdf
 ```
 
 ```bash
-synth-fidelity real.csv synthpop.csv ctab_gan.csv -o results
+synth-fidelity real.csv synthetic.csv -o results
 ```
 
 Optional arguments: `real_holdout=` / `--holdout` gives real rows the generator never saw. Without it, `real` is split 50/50 at random. `missing_tokens=` / `--missing` lists the labels that mean missing.
