@@ -2,7 +2,7 @@
 import numpy as np
 import pandas as pd
 
-from .evaluate import compare
+from .evaluate import MAX_SYNTHETIC, compare
 
 
 def example_data(n=1000, seed=0, fakes=1):
@@ -29,9 +29,14 @@ def example_data(n=1000, seed=0, fakes=1):
     return real, [survey(n, link=lk) for lk in np.linspace(0.7, 0.2, fakes)]
 
 
-def demo(output="synthcheck_demo", fakes=3):
-    """Run the full comparison on random example data with ``fakes`` (1-5) fake datasets."""
-    real, fake = example_data(fakes=fakes)
-    if fakes > 1:
+def demo(n=3, output="synthcheck_demo"):
+    """Run the full comparison on random example data with ``n`` (1-5) fake datasets.
+
+    Fake 1 keeps the most links between columns and fake ``n`` the fewest.
+    """
+    if not 1 <= n <= MAX_SYNTHETIC:
+        raise ValueError(f"n must be between 1 and {MAX_SYNTHETIC} (got {n}).")
+    real, fake = example_data(fakes=n)
+    if n > 1:
         fake = {f"fake {i + 1}": f for i, f in enumerate(fake)}
     return compare(real, fake, output)

@@ -1,4 +1,4 @@
-"""Usage: synthcheck REAL.csv SYNTH1.csv [SYNTH2.csv ... SYNTH5.csv] [-o OUTPUT_DIR]   or   synthcheck --demo"""
+"""Usage: synthcheck REAL.csv SYNTH1.csv [SYNTH2.csv ... SYNTH5.csv] [-o OUTPUT_DIR]   or   synthcheck --demo [-n N]"""
 import argparse
 
 import matplotlib
@@ -15,10 +15,14 @@ def main(argv=None):
     p.add_argument("synthetic", nargs="*", help=f"1 to {MAX_SYNTHETIC} synthetic data CSVs.")
     p.add_argument("-o", "--output", help="Output folder (default: synthcheck_results).")
     p.add_argument("--demo", action="store_true", help="Run on random example data.")
+    p.add_argument("-n", "--number", type=int, default=3,
+                   help=f"With --demo: how many fake datasets to compare (1-{MAX_SYNTHETIC}, default 3).")
     p.add_argument("--missing", nargs="*", default=[""], help="Labels meaning missing.")
     a = p.parse_args(argv)
     if a.demo:
-        demo(a.output or "synthcheck_demo")
+        if not 1 <= a.number <= MAX_SYNTHETIC:
+            p.error(f"-n/--number must be between 1 and {MAX_SYNTHETIC}")
+        demo(a.number, a.output or "synthcheck_demo")
     elif a.real and a.synthetic:
         if len(a.synthetic) > MAX_SYNTHETIC:
             p.error(f"at most {MAX_SYNTHETIC} synthetic files (got {len(a.synthetic)})")

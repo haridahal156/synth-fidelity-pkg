@@ -12,7 +12,13 @@ To check that it works, run the built-in demo. It compares a random "real" datas
 synthcheck --demo
 ```
 
-In Python, `from synthcheck import demo; demo()` does the same. `example_data()` returns the two random DataFrames if you want to try them yourself.
+Choose how many fake datasets to compare (1 to 5, default 3) with `-n` / `--number`:
+
+```bash
+synthcheck --demo -n 5
+```
+
+In Python, `from synthcheck import demo; demo()` does the same, and `demo(n=5)` picks the number. `example_data()` returns the two random DataFrames if you want to try them yourself.
 
 On your own data, from a terminal:
 
