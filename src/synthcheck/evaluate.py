@@ -41,7 +41,7 @@ def _named(synthetic):
 
 
 def compare(real, synthetic, output="synthcheck_results", *, show=True, missing_tokens=("",),
-            depth=8, ncd_rows=128, ncd_iterations=20, max_categories=20, seed=SEED):
+            alpha=0.1, threads=4, ncd_rows=128, ncd_iterations=20, max_categories=20, seed=SEED):
     """Score synthetic data against real data and a real-vs-real baseline.
 
     One call does everything: prints the comparison table, shows the radar and bar
@@ -50,6 +50,9 @@ def compare(real, synthetic, output="synthcheck_results", *, show=True, missing_
     real: a DataFrame or CSV path. synthetic: one DataFrame or CSV path, a list of up to
     5 of them, or a {name: data} dict. The real data is split in half at random: one
     half fits the evaluators, the other is the reference for the real baseline.
+
+    The evaluators are Large Science Models (lsmkit). ``alpha`` is their significance
+    threshold for splits and ``threads`` the number of CPU threads they use.
     """
     missing = list(missing_tokens)
     synth = {n: _load(d, missing) for n, d in _named(synthetic).items()}
@@ -91,28 +94,35 @@ def compare(real, synthetic, output="synthcheck_results", *, show=True, missing_
     x = {k: np.column_stack(v).astype(np.int32) for k, v in coded.items()}
     blank = {k: np.column_stack(v) for k, v in blank.items()}
     t, r = x.pop("train"), x[BASELINE]
+    t_blank, r_blank = blank.pop("train"), blank[BASELINE]
 
     # Equal-count conditional fits: two disjoint real halves vs each synthetic dataset.
     nf = min(len(t) // 2, *(len(x[n]) for n in names))
     perm = np.random.default_rng(seed + 3000).permutation(len(t))
-    real_a, real_b = t[perm[:nf]], t[perm[nf: 2 * nf]]
-    syn_fit = {n: x[n][np.random.default_rng(seed + 4000).permutation(len(x[n]))[:nf]] for n in names}
+    half_a, half_b = perm[:nf], perm[nf: 2 * nf]
+    fits = {BASELINE: (t[half_b], t_blank[half_b])}
+    for n in names:
+        pick = np.random.default_rng(seed + 4000).permutation(len(x[n]))[:nf]
+        fits[n] = (x[n][pick], blank[n][pick])
 
-    map_sum = {k: np.zeros(len(v)) for k, v in x.items()}
-    map_cnt = {k: np.zeros(len(v)) for k, v in x.items()}
-    cond = {k: [] for k in x}
-    for j in range(len(columns)):
-        pred = np.delete(np.arange(len(columns)), j)
-        phi = fit(t, j, pred, depth, seed + j)
+    # MAP alignment: one model fitted on the real training half scores every dataset.
+    maps = {}
+    with fit(t, t_blank, alpha, threads) as phi:
         for k, v in x.items():
-            valid = ~blank[k][:, j]
-            map_sum[k] += np.where(valid, alignment(probabilities(phi, v, pred, sizes[j]), v[:, j]), 0)
-            map_cnt[k] += valid
-        pa = probabilities(fit(real_a, j, pred, depth, seed + j), r, pred, sizes[j])
-        pb = probabilities(fit(real_b, j, pred, depth, seed + j), r, pred, sizes[j])
-        cond[BASELINE].append(conditional_tv(pa, pb))
-        for n in names:
-            cond[n].append(conditional_tv(pa, probabilities(fit(syn_fit[n], j, pred, depth, seed + j), r, pred, sizes[j])))
+            prob = probabilities(phi, v, blank[k], sizes, threads)
+            score = np.column_stack([alignment(p, v[:, j]) for j, p in enumerate(prob)])
+            valid = ~blank[k]
+            with np.errstate(invalid="ignore"):
+                maps[k] = np.nanmean(np.where(valid, score, 0).sum(axis=1) / valid.sum(axis=1))
+
+    # Conditional agreement: every model is evaluated on the same held-out real rows.
+    with fit(t[half_a], t_blank[half_a], alpha, threads) as model:
+        pa = probabilities(model, r, r_blank, sizes, threads)
+    cond = {}
+    for k, (codes, missing_cells) in fits.items():
+        with fit(codes, missing_cells, alpha, threads) as model:
+            pb = probabilities(model, r, r_blank, sizes, threads)
+        cond[k] = np.mean([conditional_tv(p, q) for p, q in zip(pa, pb)])
 
     # Compression distance: real-vs-real baseline vs real-vs-synthetic, resampled.
     hc = min(ncd_rows, len(r) // 2, *(len(x[n]) for n in names))
@@ -127,12 +137,10 @@ def compare(real, synthetic, output="synthcheck_results", *, show=True, missing_
             ncds[n].append(ncd(aa, x[n][pick]))
 
     keys = [*names, BASELINE]
-    with np.errstate(invalid="ignore"):
-        maps = [np.nanmean(map_sum[k] / map_cnt[k]) for k in keys]
     raw = pd.DataFrame({
-        "MAP alignment": maps,
+        "MAP alignment": [maps[k] for k in keys],
         "LZMA NCD": [np.mean(ncds[k]) for k in keys],
-        "Conditional agreement": [1 - np.mean(cond[k]) for k in keys],
+        "Conditional agreement": [1 - cond[k] for k in keys],
     }, index=pd.Index(keys, name="data"))
     report = FidelityReport(raw)
     if show:

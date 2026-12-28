@@ -18,6 +18,8 @@ def main(argv=None):
     p.add_argument("-n", "--number", type=int, default=3,
                    help=f"With --demo: how many fake datasets to compare (1-{MAX_SYNTHETIC}, default 3).")
     p.add_argument("--missing", nargs="*", default=[""], help="Labels meaning missing.")
+    p.add_argument("--alpha", type=float, default=0.1, help="Significance threshold of the LSM (default 0.1).")
+    p.add_argument("--threads", type=int, default=4, help="CPU threads for the LSM (default 4).")
     a = p.parse_args(argv)
     if a.demo:
         if not 1 <= a.number <= MAX_SYNTHETIC:
@@ -26,6 +28,7 @@ def main(argv=None):
     elif a.real and a.synthetic:
         if len(a.synthetic) > MAX_SYNTHETIC:
             p.error(f"at most {MAX_SYNTHETIC} synthetic files (got {len(a.synthetic)})")
-        compare(a.real, a.synthetic, a.output or "synthcheck_results", missing_tokens=a.missing)
+        compare(a.real, a.synthetic, a.output or "synthcheck_results", missing_tokens=a.missing,
+                alpha=a.alpha, threads=a.threads)
     else:
         p.error("give a REAL CSV and 1 to 5 SYNTHETIC CSVs, or use --demo")
