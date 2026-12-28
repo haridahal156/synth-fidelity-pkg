@@ -1,19 +1,19 @@
 [build-system]
-requires = ["setuptools>=64"]
+requires = ["setuptools>=77"]
 build-backend = "setuptools.build_meta"
 
 [project]
 name = "synthcheck"
-version = "0.1.5"
+version = "0.2.0"
 description = "Compare synthetic and real categorical data against a real-vs-real baseline: radar plot, bar plot and comparison table."
 readme = "README.md"
-requires-python = ">=3.9"
-license = { text = "MIT" }
+requires-python = ">=3.10"
+license = "MIT"
 authors = [{ name = "Hari Dahal" }]
 dependencies = [
   "numpy>=1.22",
   "pandas>=1.4",
-  "scikit-learn>=1.1",
+  "lsmkit>=0.1.1",
   "matplotlib>=3.7",
 ]
 
